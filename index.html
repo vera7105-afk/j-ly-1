@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J, LY, JJ vagy LLY? - Tanuló mód</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin: 0;
+    color: #333;
+}
+.container {
+    background:white;
+    border-radius:20px;
+    padding:20px; /* Csökkentve 30-ról  */
+    max-width:600px; /* Csökkentve 800-ról  */
+    width:95%;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+h1 { text-align:center; color:#1e3c72; margin: 0 0 5px 0; font-size: 1.5em; }
+.subtitle { text-align:center; color:#666; margin-bottom:15px; font-size: 0.9em; }
+.difficulty-selector {
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:15px;
+}
+.diff-btn {
+    padding:6px 12px;
+    border:2px solid #1e3c72;
+    background:white;
+    color:#1e3c72;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    transition: 0.3s;
+    font-size: 0.9em;
+}
+.diff-btn.active { background:#1e3c72; color:white; }
+.stats {
+    display:flex;
+    justify-content:space-around;
+    background:#f0f2f5;
+    padding:10px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+.stat-item { text-align:center; }
+.stat-number { font-size:1.2em; font-weight:bold; color:#1e3c72; }
+.stat-label { font-size: 0.7em; color:#777; text-transform: uppercase; }
+.word-card {
+    background: #fff;
+    padding: 15px;
+    border: 2px solid #f0f2f5;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+.word-display {
+    font-size:2em; /* Csökkentve 3-ról [cite: 66] */
+    margin-bottom:10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+.blank {
+    border-bottom:4px solid #1e3c72;
+    display:inline-block;
+    min-width:40px; /* Csökkentve 70-ről [cite: 74] */
+    margin: 0 5px;
+    color: #1e3c72;
+}
+.meaning { font-style:italic; color:#555; font-size: 1em; }
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+button.play-btn {
+    padding:10px; /* Csökkentve 15-ről [cite: 86] */
+    font-size:1.1em; /* Csökkentve 1.4-ről [cite: 87] */
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    color: white;
+    transition: transform 0.1s;
+}
+button.play-btn:active { transform: scale(0.95); }
+.btn-j { background:#4CAF50; }
+.btn-ly { background:#2196F3; }
+.btn-jj { background:#FF9800; }
+.btn-lly { background:#9C27B0; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.feedback {
+    margin-top:15px;
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+    font-weight: bold;
+    display:none;
+    font-size: 1.1em;
+}
+.feedback.correct { background:#d4edda; color:#155724; }
+.feedback.incorrect { background:#f8d7da; color:#721c24; }
+.final-screen { display:none; text-align:center; }
+.final-score { font-size:3em; color:#4CAF50; margin: 10px 0; }
+.mistake-section {
+    margin-top: 20px;
+    text-align: left;
+    background: #fff5f5;
+    padding: 15px;
+    border-radius: 12px;
+}
+.mistake-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.mistake-table td { padding: 8px; border-bottom: 1px solid #fed7d7; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Helyesírási Mester</h1>
+    <p class="subtitle">Gyakorolj és tanulj a hibáidból!</p>
+    <div class="difficulty-selector">
+        <button class="diff-btn active" onclick="setDifficulty('könnyű',this)">Könnyű</button>
+        <button class="diff-btn" onclick="setDifficulty('közepes',this)">Közepes</button>
+        <button class="diff-btn" onclick="setDifficulty('nehéz',this)">Nehéz</button>
+    </div>
+    <div class="stats">
+        <div class="stat-item"><div class="stat-number" id="correct">0</div><div class="stat-label">Helyes</div></div>
+        <div class="stat-item"><div class="stat-number" id="incorrect">0</div><div class="stat-label">Hibás</div></div>
+        <div class="stat-item"><div class="stat-number" id="question">1</div><div class="stat-label">/<span id="total">0</span></div></div>
+    </div>
+    <div id="game">
+        <div class="word-card">
+            <div class="word-display" id="word"></div>
+            <div class="meaning" id="meaning"></div>
+        </div>
+        <div class="buttons">
+            <button class="play-btn btn-j" onclick="check('j')">J</button>
+            <button class="play-btn btn-ly" onclick="check('ly')">LY</button>
+            <button class="play-btn btn-jj" onclick="check('jj')">JJ</button>
+            <button class="play-btn btn-lly" onclick="check('lly')">LLY</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="final-screen" id="final">
+        <h2>Vége!</h2>
+        <div class="final-score" id="score">0</div>
+        <p id="final-text"></p>
+        <div id="mistakes-container" class="mistake-section" style="display: none;">
+            <table class="mistake-table"><tbody id="mistake-body"></tbody></table>
+        </div>
+        <button class="diff-btn" style="padding: 10px 20px; margin-top: 15px;" onclick="start()">Újrakezdés</button>
+    </div>
+</div>
+
+<script>
+const data = {
+    könnyű: [
+        {w:"sú_",a:"ly",f:"súly",h:"tömeg"}, {w:"mé_",a:"ly",f:"mély",h:"nem sekély"},
+        {w:"go_ó",a:"ly",f:"golyó",h:"gömb alakú tárgy"}, {w:"tava_",a:"ly",f:"tavaly",h:"az előző évben"},
+        {w:"ibo_a",a:"ly",f:"ibolya",h:"tavaszi virág"}, {w:"szí_",a:"j",f:"szíj",h:"bőrből készült öv"},
+        {w:"fá_",a:"j",f:"fáj",h:"sajog, kellemetlen"}, {w:"ú_",a:"j",f:"új",h:"most készült, nem régi"}
+    ],
+    közepes: [
+        {w:"muszá_",a:"j",f:"muszáj",h:"szükségszerű, kötelező"}, {w:"papagá_",a:"j",f:"papagáj",h:"színes, beszélő madár"},
+        {w:"akadá_",a:"ly",f:"akadály",h:"gátló körülmény"}, {w:"rejté_",a:"ly",f:"rejtély",h:"titokzatos eset"},
+        {w:"u_",a:"jj",f:"ujj",h:"testrész a kézen vagy lábon"}, {w:"sü_ed",a:"lly",f:"süllyed",h:"merül, lejjebb megy"},
+        {w:"perse_",a:"ly",f:"persely",h:"pénzgyűjtő tartály"}, {w:"kristá_",a:"ly",f:"kristály",h:"átlátszó ásvány"}
+    ],
+    nehéz: [
+        {w:"zsö_e",a:"lly",f:"zsöllye",h:"színházi kényelmes ülés"}, {w:"ga_",a:"lly",f:"gally",h:"fa kisebb ága"},
+        {w:"ga_az",a:"lly",f:"gallyaz",h:"fát ágtalanít"}, {w:"é_eliőr",a:"jj",f:"éjjeliőr",h:"éjszakai biztonsági őr"},
+        {w:"hüve_k",a:"ly",f:"hüvelyk",h:"a legvastagabb ujjunk"}, {w:"la_torja",a:"j",f:"lajtorja",h:"népies elnevezés a létrára"},
+        {w:"mág_a",a:"ly",f:"máglya",h:"nagy rakás fa égetéshez"}, {w:"su_t",a:"j",f:"sujt",h:"ütést mér rá (pl. sors)"},
+        {w:"sú_osbít",a:"ly",f:"súlyosbít",h:"nehezíti a helyzetet"}, {w:"karva_",a:"ly",f:"karvaly",h:"kisebb ragadozó madár"},
+        {w:"komo_",a:"ly",f:"komoly",h:"megfontolt, nem tréfás"}, {w:"pocso_a",a:"ly",f:"pocsolya",h:"esővíz gyülem a földön"}
+    ]
+};
+
+let level="könnyű", list=[], i=0, good=0, bad=0, mistakes=[];
+
+function setDifficulty(l, b){
+    level = l;
+    document.querySelectorAll(".diff-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    start();
+}
+
+function start(){
+    list = [...data[level]].sort(() => Math.random() - 0.5);
+    i = 0; good = 0; bad = 0; mistakes = [];
+    document.getElementById("final").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    document.getElementById("total").textContent = list.length;
+    show();
+}
+
+function show(){
+    if(i >= list.length) { endGame(); return; }
+    let q = list[i];
+    document.getElementById("word").innerHTML = q.w.replace("_", "<span class='blank' id='current-blank'></span>");
+    document.getElementById("meaning").textContent = q.h;
+    document.getElementById("feedback").style.display = "none";
+    update();
+}
+
+function check(a){
+    document.querySelectorAll(".play-btn").forEach(b => b.disabled = true);
+    let q = list[i];
+    let fb = document.getElementById("feedback");
+    let blank = document.getElementById("current-blank");
+    
+    // Azonnali vizuális visszajelzés a szóban
+    blank.textContent = q.a; 
+    blank.style.borderBottom = "none";
+    
+    if(a === q.a){
+        good++;
+        blank.style.color = "#4CAF50";
+        fb.className = "feedback correct";
+        fb.innerHTML = "✔ Helyes!";
+    } else {
+        bad++;
+        mistakes.push(q);
+        blank.style.color = "#c53030";
+        fb.className = "feedback incorrect";
+        fb.innerHTML = "✘ Hibás! A helyes: " + q.f;
+    }
+    fb.style.display = "block";
+    setTimeout(() => {
+        document.querySelectorAll(".play-btn").forEach(b => b.disabled = false);
+        i++;
+        show();
+    }, 1200);
+}
+
+function update(){
+    document.getElementById("correct").textContent = good;
+    document.getElementById("incorrect").textContent = bad;
+    document.getElementById("question").textContent = i + 1;
+}
+
+function endGame(){
+    document.getElementById("game").style.display = "none";
+    document.getElementById("final").style.display = "block";
+    document.getElementById("score").textContent = good + " / " + list.length;
+    let body = document.getElementById("mistake-body");
+    body.innerHTML = "";
+    if(mistakes.length > 0) {
+        document.getElementById("mistakes-container").style.display = "block";
+        mistakes.forEach(m => {
+            body.innerHTML += `<tr><td style="color:#c53030; font-weight:bold">${m.f}</td><td>${m.h}</td></tr>`;
+        });
+        document.getElementById("final-text").textContent = "Ezekre figyelj jobban:";
+    } else {
+        document.getElementById("mistakes-container").style.display = "none";
+        document.getElementById("final-text").textContent = "Tökéletes munka!";
+    }
+}
+start();
+</script>
+</body>
+</html>
